@@ -240,6 +240,9 @@ Available when editing email templates in the admin panel:
 
 ---
 
+
 ## License
 
-(Add your license here, e.g. MIT)
+This project is open sourced under the [MIT License](LICENSE).
+
+
