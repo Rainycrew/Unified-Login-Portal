@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>反三角函数交互实验室 | 高数衔接</title>
+<style>
+    :root {
+        --bg: #faf9f6;
+        --panel: #ffffff;
+        --text: #2d3436;
+        --accent: #e17055;
+        --blue: #0984e3;
+        --purple: #6c5ce7;
+        --gray: #b2bec3;
+        --grid: #dfe6e9;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    
+    body {
+        font-family: -apple-system, "Noto Sans SC", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { font-size: 1.8rem; margin-bottom: 5px; letter-spacing: -0.5px; }
+    p.subtitle { color: #636e72; font-size: 0.95rem; }
+
+    .lab-container {
+        display: flex;
+        gap: 20px;
+        max-width: 1100px;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    /* 控制面板 */
+    .controls {
+        background: var(--panel);
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        width: 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .control-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #636e72;
+        margin-bottom: 10px;
+    }
+
+    .func-btns { display: flex; gap: 8px; }
+    .func-btn {
+        flex: 1;
+        padding: 10px 0;
+        border: 2px solid var(--grid);
+        background: transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+    .func-btn.active[data-func="sin"] { border-color: var(--accent); background: var(--accent); color: white; }
+    .func-btn.active[data-func="cos"] { border-color: var(--blue); background: var(--blue); color: white; }
+    .func-btn.active[data-func="tan"] { border-color: var(--purple); background: var(--purple); color: white; }
+
+    .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--grid);
+    }
+    .toggle-row:last-child { border: none; }
+    .toggle-row span { font-size: 0.9rem; }
+    
+    input[type="checkbox"] {
+        width: 18px; height: 18px; accent-color: var(--text); cursor: pointer;
+    }
+
+    .slider-group { margin-top: 5px; }
+    .slider-group input[type="range"] {
+        width: 100%;
+        margin-top: 8px;
+        accent-color: var(--text);
+    }
+    .val-display {
+        font-family: "Cambria Math", serif;
+        font-size: 1.1rem;
+        text-align: center;
+        margin-top: 8px;
+        padding: 10px;
+        background: var(--bg);
+        border-radius: 8px;
+        line-height: 1.6;
+    }
+
+    /* 画布区域 */
+    .canvas-wrap {
+        background: var(--panel);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        padding: 15px;
+        position: relative;
+    }
+    canvas {
+        display: block;
+        border-radius: 8px;
+        cursor: crosshair;
+    }
+
+    .legend {
+        position: absolute;
+        top: 25px; right: 25px;
+        background: rgba(255,255,255,0.9);
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        line-height: 1.8;
+        pointer-events: none;
+    }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+    @media (max-width: 768px) {
+        .lab-container { flex-direction: column-reverse; align-items: center; }
+        .controls { width: 100%; max-width: 500px; }
+        canvas { width: 100% !important; height: auto !important; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📐 反三角函数交互实验室</h1>
+    <p class="subtitle">拖动滑块 · 切换函数 · 观察镜像关系 · 理解主值区间</p>
+</header>
+
+<div class="lab-container">
+    <!-- 控制面板 -->
+    <div class="controls">
+        <div class="control-group">
+            <label>选择函数族</label>
+            <div class="func-btns">
+                <button class="func-btn active" data-func="sin">sin</button>
+                <button class="func-btn" data-func="cos">cos</button>
+                <button class="func-btn" data-func="tan">tan</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>显示选项</label>
+            <div class="toggle-row"><span>原函数 f(x)</span><input type="checkbox" id="showOrig" checked></div>
+            <div class="toggle-row"><span>反函数 f⁻¹(x)</span><input type="checkbox" id="showInv" checked></div>
+            <div class="toggle-row"><span>对称轴 y=x</span><input type="checkbox" id="showMirror" checked></div>
+            <div class="toggle-row"><span>主值区间高亮</span><input type="checkbox" id="showZone" checked></div>
+            <div class="toggle-row"><span>追踪动点</span><input type="checkbox" id="showTrace" checked></div>
+        </div>
+
+        <div class="control-group slider-group">
+            <label>自变量 x (在原函数上)</label>
+            <input type="range" id="xSlider" min="-3.14159" max="3.14159" step="0.01" value="0.5236">
+            <div class="val-display" id="valDisplay">加载中...</div>
+        </div>
+    </div>
+
+    <!-- 画布 -->
+    <div class="canvas-wrap">
+        <canvas id="graphCanvas" width="600" height="600"></canvas>
+        <div class="legend" id="legendBox"></div>
+    </div>
+</div>
+
+<script>
+// ==================== 核心配置 ====================
+const CONFIG = {
+    sin: {
+        color: '#e17055',
+        origFn: Math.sin,
+        invFn: Math.asin,
+        domainMin: -Math.PI/2, domainMax: Math.PI/2,
+        rangeMin: -1, rangeMax: 1,
+        sliderMin: -Math.PI, sliderMax: Math.PI,
+        label: 'sin / arcsin',
+        zoneLabel: '主值区间 [-π/2, π/2]'
+    },
+    cos: {
+        color: '#0984e3',
+        origFn: Math.cos,
+        invFn: Math.acos,
+        domainMin: 0, domainMax: Math.PI,
+        rangeMin: -1, rangeMax: 1,
+        sliderMin: -Math.PI, sliderMax: Math.PI,
+        label: 'cos / arccos',
+        zoneLabel: '主值区间 [0, π]'
+    },
+    tan: {
+        color: '#6c5ce7',
+        origFn: Math.tan,
+        invFn: Math.atan,
+        domainMin: -Math.PI/2, domainMax: Math.PI/2,
+        rangeMin: -5, rangeMax: 5,
+        sliderMin: -1.5, sliderMax: 1.5,
+        label: 'tan / arctan',
+        zoneLabel: '主值区间 (-π/2, π/2)'
+    }
+};
+
+// ==================== 状态管理 ====================
+let state = {
+    func: 'sin',
+    x: 0.5236,
+    showOrig: true,
+    showInv: true,
+    showMirror: true,
+    showZone: true,
+    showTrace: true
+};
+
+const canvas = document.getElementById('graphCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const CX = W / 2, CY = H / 2;
+const SCALE = 70; // px per unit
+
+// ==================== 坐标转换 ====================
+function toScreen(x, y) { return [CX + x * SCALE, CY - y * SCALE]; }
+function toMath(sx, sy) { return [(sx - CX) / SCALE, (CY - sy) / SCALE]; }
+
+// ==================== 绘图引擎 ====================
+function draw() {
+    const cfg = CONFIG[state.func];
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. 网格 & 坐标轴
+    drawGrid();
+    drawAxes();
+
+    // 2. 对称轴 y=x
+    if (state.showMirror) {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#b2bec3';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const [x1,y1] = toScreen(-5, -5);
+        const [x2,y2] = toScreen(5, 5);
+        ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // 3. 主值区间高亮
+    if (state.showZone) {
+        ctx.save();
+        ctx.fillStyle = cfg.color + '18';
+        const [sx1] = toScreen(cfg.domainMin, 0);
+        const [sx2] = toScreen(cfg.domainMax, 0);
+        ctx.fillRect(sx1, 0, sx2 - sx1, H);
+        ctx.restore();
+    }
+
+    // 4. 原函数（全貌淡色 + 主值区间实色）
+    if (state.showOrig) {
+        // 淡色全貌
+        drawCurve(cfg.origFn, -8, 8, cfg.color + '30', 1.5);
+        // 主值区间实色
+        drawCurve(cfg.origFn, cfg.domainMin, cfg.domainMax, cfg.color, 3);
+    }
+
+    // 5. 反函数
+    if (state.showInv) {
+        // 反函数 = 原函数主值区间的参数翻转: (f(t), t)
+        drawParametric(cfg.origFn, cfg.domainMin, cfg.domainMax, cfg.color, 3, true);
+    }
+
+    // 6. 追踪动点
+    if (state.showTrace) {
+        const yVal = cfg.origFn(state.x);
+        // 限制y显示范围避免tan爆炸
+        if (Math.abs(yVal) < 10) {
+            const [px, py] = toScreen(state.x, yVal);
+            // 原点上的点
+            ctx.beginPath();
+            ctx.arc(px, py, 6, 0, Math.PI*2);
+            ctx.fillStyle = cfg.color;
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 镜像点 (y, x)
+            if (state.showInv && state.x >= cfg.domainMin && state.x <= cfg.domainMax) {
+                const [ipx, ipy] = toScreen(yVal, state.x);
+                ctx.beginPath();
+                ctx.arc(ipx, ipy, 6, 0, Math.PI*2);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.strokeStyle = cfg.color;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // 连线
+                ctx.save();
+                ctx.setLineDash([3,3]);
+                ctx.strokeStyle = cfg.color + '80';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(px,py); ctx.lineTo(ipx,ipy);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+    }
+
+    updateDisplay(cfg);
+    updateLegend(cfg);
+}
+
+function drawGrid() {
+    ctx.save();
+    ctx.strokeStyle = '#dfe6e9';
+    ctx.lineWidth = 0.5;
+    for (let i = -10; i <= 10; i++) {
+        const [sx] = toScreen(i, 0);
+        const [, sy] = toScreen(0, i);
+        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(W, sy); ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawAxes() {
+    ctx.save();
+    ctx.strokeStyle = '#2d3436';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, CY); ctx.lineTo(W, CY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CX, 0); ctx.lineTo(CX, H); ctx.stroke();
+    // 刻度标签
+    ctx.fillStyle = '#636e72';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    for (let i = -4; i <= 4; i++) {
+        if (i === 0) continue;
+        const [sx] = toScreen(i, 0);
+        const [, sy] = toScreen(0, i);
+        ctx.fillText(i, sx, CY + 15);
+        ctx.textAlign = 'right';
+        ctx.fillText(i, CX - 8, sy + 4);
+        ctx.textAlign = 'center';
+    }
+    ctx.restore();
+}
+
+function drawCurve(fn, xMin, xMax, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    let started = false;
+    const steps = 800;
+    const dx = (xMax - xMin) / steps;
+    for (let i = 0; i <= steps; i++) {
+        const x = xMin + i * dx;
+        const y = fn(x);
+        if (Math.abs(y) > 10) { started = false; continue; }
+        const [sx, sy] = toScreen(x, y);
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawParametric(fn, tMin, tMax, color, width, isInverse) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    let started = false;
+    const steps = 600;
+    const dt = (tMax - tMin) / steps;
+    for (let i = 0; i <= steps; i++) {
+        const t = tMin + i * dt;
+        const ft = fn(t);
+        const x = isInverse ? ft : t;
+        const y = isInverse ? t : ft;
+        if (Math.abs(ft) > 10) { started = false; continue; }
+        const [sx, sy] = toScreen(x, y);
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+// ==================== UI 更新 ====================
+function updateDisplay(cfg) {
+    const x = parseFloat(state.x);
+    const y = cfg.origFn(x);
+    const inZone = x >= cfg.domainMin && x <= cfg.domainMax;
+    
+    let html = `<strong>x = ${x.toFixed(3)}</strong><br>`;
+    html += `${state.func}(${x.toFixed(3)}) = ${y.toFixed(4)}<br>`;
+    if (inZone && Math.abs(y) <= 1) {
+        const invVal = cfg.invFn(y);
+        html += `<span style="color:${cfg.color}">arc${state.func}(${y.toFixed(4)}) = ${invVal.toFixed(4)}</span>`;
+    } else {
+        html += `<span style="color:#b2bec3">⚠ x 不在主值区间内<br>arc${state.func} 无法直接还原</span>`;
+    }
+    document.getElementById('valDisplay').innerHTML = html;
+}
+
+function updateLegend(cfg) {
+    const items = [];
+    if (state.showOrig) items.push(`<span class="legend-dot" style="background:${cfg.color}"></span>${state.func}(x)`);
+    if (state.showInv) items.push(`<span class="legend-dot" style="background:${cfg.color};opacity:0.6"></span>arc${state.func}(x)`);
+    if (state.showMirror) items.push(`<span class="legend-dot" style="background:#b2bec3"></span>y = x`);
+    if (state.showZone) items.push(`<span class="legend-dot" style="background:${cfg.color};opacity:0.2"></span>${cfg.zoneLabel}`);
+    document.getElementById('legendBox').innerHTML = items.join('<br>');
+}
+
+// ==================== 事件绑定 ====================
+document.querySelectorAll('.func-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.func-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.func = btn.dataset.func;
+        const cfg = CONFIG[state.func];
+        const slider = document.getElementById('xSlider');
+        slider.min = cfg.sliderMin;
+        slider.max = cfg.sliderMax;
+        slider.value = (cfg.domainMin + cfg.domainMax) / 2;
+        state.x = parseFloat(slider.value);
+        draw();
+    });
+});
+
+document.getElementById('xSlider').addEventListener('input', e => {
+    state.x = parseFloat(e.target.value);
+    draw();
+});
+
+['showOrig','showInv','showMirror','showZone','showTrace'].forEach(id => {
+    document.getElementById(id).addEventListener('change', e => {
+        state[id] = e.target.checked;
+        draw();
+    });
+});
+
+// 鼠标拖拽画布交互
+let dragging = false;
+canvas.addEventListener('mousedown', () => dragging = true);
+canvas.addEventListener('mouseup', () => dragging = false);
+canvas.addEventListener('mouseleave', () => dragging = false);
+canvas.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const [mathX] = toMath(mx, 0);
+    const cfg = CONFIG[state.func];
+    const clamped = Math.max(parseFloat(cfg.sliderMin), Math.min(parseFloat(cfg.sliderMax), mathX));
+    document.getElementById('xSlider').value = clamped;
+    state.x = clamped;
+    draw();
+});
+
+// 初始化
+draw();
+</script>
+
+<script src="/static/js/sso-client.js"></script>
+<script>
+SSO.init({
+  app_id: "9a17bcd3ce608d1b",
+  app_secret: "d3764f182a0685c234e4ab6992ca7c78", // 仅本地演示；生产请放服务端
+  redirect_uri: "http://127.0.0.1:5000/00"
+});
+</script>
+</body>
+</html>

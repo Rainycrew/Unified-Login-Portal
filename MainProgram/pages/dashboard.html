@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>控制台 · XiaoWu 统一登录门户</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="/static/images/icon.png" />
+</head>
+<body>
+  <header class="app-nav">
+    <div class="nav-brand">
+      <div class="brand-mark">
+        <img src="/static/images/icon.png" alt="XiaoWu" />
+      </div>
+      <span>XiaoWu 统一登录门户</span>
+    </div>
+    <div class="nav-user">
+      <div class="avatar" id="avatar">?</div>
+      <div class="u-info">
+        <span class="u-name" id="u-name">...</span>
+        <span class="u-mail" id="u-mail">...</span>
+      </div>
+      <button class="btn-ghost" id="logout-btn">退出登录</button>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <h1 class="page-title" id="welcome">你好</h1>
+    <p class="page-desc">欢迎使用统一登录门户。以下是你的账户信息。</p>
+
+    <div class="grid-3">
+      <div class="stat-card">
+        <div class="label">账户状态</div>
+        <div class="value" id="stat-status">已验证</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">用户等级</div>
+        <div class="value" id="stat-level">Lv.1</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">注册时间</div>
+        <div class="value" id="stat-created">-</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;font-weight:700;color:var(--slate-900);margin-bottom:14px;">账户详情</h3>
+      <table>
+        <tbody>
+          <tr><td style="width:140px;color:var(--slate-500);font-weight:600;">姓名</td><td id="detail-name">-</td></tr>
+          <tr><td style="color:var(--slate-500);font-weight:600;">用户名</td><td id="detail-username">-</td></tr>
+          <tr><td style="color:var(--slate-500);font-weight:600;">绑定邮箱</td><td id="detail-email">-</td></tr>
+          <tr><td style="color:var(--slate-500);font-weight:600;">账户 ID</td><td id="detail-id">-</td></tr>
+          <tr><td style="color:var(--slate-500);font-weight:600;">角色</td><td id="detail-role">普通用户</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3 style="font-size:15px;font-weight:700;color:var(--slate-900);margin-bottom:6px;">应用广场</h3>
+      <p style="font-size:13px;color:var(--slate-500);">以下是你当前等级可访问的服务，点击即可进入。</p>
+      <div class="app-grid" id="app-grid"></div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h3 style="font-size:15px;font-weight:700;color:var(--slate-900);margin-bottom:14px;">安全提示</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--slate-600);">
+        <li>· 请勿在公共设备勾选「自动登录」，以免账户被他人使用。</li>
+        <li>· 定期更换密码，并避免与其他平台使用相同密码。</li>
+        <li>· 如账户异常，请及时联系管理员处理。</li>
+      </ul>
+    </div>
+  </main>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

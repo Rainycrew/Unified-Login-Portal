@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理后台 · XiaoWu 统一登录门户</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="/static/images/icon.png">
+</head>
+<body class="admin-body">
+  <button class="lang-switch" onclick="I18N.toggle()" data-i18n-switch>EN</button>
+
+  <!-- ============ 管理员登录 ============ -->
+  <div id="admin-login" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="width:400px;max-width:100%;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div class="brand-mark" style="margin:0 auto 16px;">
+          <img src="/static/images/icon.png" alt="XiaoWu" />
+        </div>
+        <h2 style="font-size:20px;font-weight:700;color:var(--slate-900);" data-i18n="管理后台登录">管理后台登录</h2>
+        <p style="margin-top:6px;font-size:13px;color:var(--slate-500);">XiaoWu 统一登录门户</p>
+      </div>
+
+      <div class="tabs" style="margin:0 0 20px;">
+        <button class="tab active" id="tab-password" type="button" data-i18n="账号密码">账号密码</button>
+        <button class="tab" id="tab-key" type="button" data-i18n="密钥登录">密钥登录</button>
+      </div>
+
+      <!-- 账号密码登录 -->
+      <div id="pane-password">
+        <div class="field">
+          <label data-i18n="管理员账号">管理员账号</label>
+          <div class="input-box">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.2 3.6-5 7-5s6.2 1.8 7 5"/></svg>
+            <input type="text" id="admin-username" placeholder="管理员账号" data-i18n-ph="管理员账号" autocomplete="username" />
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="密码">密码</label>
+          <div class="input-box">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+            <input type="password" id="admin-password" placeholder="管理员密码" data-i18n-ph="管理员密码" autocomplete="current-password" />
+          </div>
+        </div>
+        <button class="btn-primary" id="admin-login-btn" style="margin-top:6px;">
+          <span class="btn-text" data-i18n="进入后台">进入后台</span><span class="spinner"></span>
+        </button>
+      </div>
+
+      <!-- 密钥登录 -->
+      <div id="pane-key" style="display:none;">
+        <div class="field">
+          <label data-i18n="登录密钥">登录密钥</label>
+          <div class="input-box">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 12.5L20 4M16 8l3 3"/></svg>
+            <input type="password" id="admin-key" placeholder="粘贴密钥内容" data-i18n-ph="粘贴密钥内容" autocomplete="off" />
+          </div>
+          <p class="field-hint" id="admin-key-hint"></p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <label class="btn" for="admin-key-file" style="cursor:pointer;margin:0;" data-i18n="选择密钥文件">选择密钥文件</label>
+          <input type="file" id="admin-key-file" accept=".txt,.key,.pem,text/plain" style="display:none;" />
+          <span id="key-file-name" style="font-size:12px;color:var(--slate-400);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" data-i18n="未选择文件">未选择文件</span>
+        </div>
+        <button class="btn-primary" id="admin-key-btn">
+          <span class="btn-text" data-i18n="密钥登录">密钥登录</span><span class="spinner"></span>
+        </button>
+      </div>
+
+      <p style="margin-top:18px;text-align:center;font-size:12px;color:var(--slate-400);" data-i18n="管理员凭证在 .env 中配置">管理员凭证在 .env 中配置</p>
+    </div>
+  </div>
+
+  <!-- ============ 管理面板 ============ -->
+  <div id="admin-panel" class="admin-shell" style="display:none;">
+    <aside class="admin-side">
+      <div class="side-brand">
+        <div class="brand-mark">
+          <img src="/static/images/icon.png" alt="XiaoWu" />
+        </div>
+        <span data-i18n="管理后台">管理后台</span>
+      </div>
+      <nav class="side-nav">
+        <button class="side-item active" data-view="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.8-3 3-4.5 6.5-4.5s5.7 1.5 6.5 4.5"/><path d="M16 4.6a3.4 3.4 0 010 6.8M18 15.6c1.6.8 2.7 2 3.3 4.4"/></svg>
+          <span data-i18n="用户管理">用户管理</span>
+        </button>
+        <button class="side-item" data-view="templates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+          <span data-i18n="邮件模板">邮件模板</span>
+        </button>
+        <button class="side-item" data-view="apps">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="应用管理">应用管理</span>
+        </button>
+        <button class="side-item" data-view="styles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.2 12l1.9 1.9 3.7-4"/></svg>
+          <span data-i18n="接入样式">接入样式</span>
+        </button>
+      </nav>
+      <div class="side-foot">
+        <button class="side-item" id="admin-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span data-i18n="退出后台">退出后台</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- 用户管理 -->
+      <section id="view-users">
+        <div class="admin-head">
+          <h1 data-i18n="用户管理">用户管理</h1>
+          <button class="btn" id="refresh-users" data-i18n="刷新">刷新</button>
+        </div>
+        <div class="grid-3" id="user-stats" style="margin-top:0;margin-bottom:20px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th data-i18n="姓名">姓名</th><th data-i18n="用户名">用户名</th><th data-i18n="邮箱">邮箱</th><th data-i18n="等级">等级</th><th data-i18n="状态">状态</th><th data-i18n="注册时间">注册时间</th><th style="text-align:right;" data-i18n="操作">操作</th></tr>
+            </thead>
+            <tbody id="user-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 邮件模板 -->
+      <section id="view-templates" style="display:none;">
+        <div class="admin-head">
+          <h1 data-i18n="邮件模板管理">邮件模板管理</h1>
+          <button class="btn primary" id="new-template" data-i18n="新增模板">新增模板</button>
+        </div>
+        <p style="font-size:13px;color:var(--slate-500);margin:-12px 0 20px;">
+          管理验证码 / 重置密码邮件的标题与 HTML 内容。支持变量：<code>{{code}}</code> 验证码、<code>{{username}}</code> 用户名、<code>{{expires_minutes}}</code> 有效分钟、<code>{{brand}}</code> 品牌、<code>{{admin_contact}}</code> 联系邮箱。
+        </p>
+        <div class="tpl-layout">
+          <div class="tpl-list" id="tpl-list"></div>
+          <div class="tpl-editor">
+            <div class="field">
+              <label>邮件标题（Subject）</label>
+              <input type="text" id="tpl-subject" placeholder="邮件主题" />
+            </div>
+            <div class="field">
+              <label>HTML 内容</label>
+              <textarea id="tpl-html" spellcheck="false"></textarea>
+            </div>
+            <div class="tpl-actions">
+              <button class="btn primary" id="save-template" data-i18n="保存">保存</button>
+              <button class="btn" id="preview-template" data-i18n="预览">预览</button>
+            </div>
+            <div class="preview-pane" id="preview-pane" style="display:none;">
+              <iframe id="preview-frame"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 应用管理（SSO） -->
+      <section id="view-apps" style="display:none;">
+        <div class="admin-head">
+          <h1 data-i18n="应用管理 · SSO 单点登录">应用管理 · SSO 单点登录</h1>
+          <button class="btn primary" id="new-app" data-i18n="新增应用">新增应用</button>
+        </div>
+        <p style="font-size:13px;color:var(--slate-500);margin:-12px 0 20px;line-height:1.8;">
+          在这里注册第三方网站/应用，为其分配 <code>App ID</code> 与 <code>App Secret</code>。第三方接入后，用户访问其受保护页面时会跳转到本门户登录，登录成功再跳回。演示页：<a href="/sso-demo" target="_blank">/sso-demo</a>。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>应用名称</th><th>最低等级</th><th>展示样式</th><th>App ID</th><th>回调地址</th><th>状态</th><th style="text-align:right;">操作</th></tr>
+            </thead>
+            <tbody id="app-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 接入代码弹窗 -->
+      <div class="modal-mask" id="code-modal">
+        <div class="modal" style="width:560px;">
+          <h3 data-i18n="接入方法">接入方法</h3>
+          <p style="margin:6px 0 16px;font-size:13px;color:var(--slate-500);">在你的第三方网站页面里加入以下代码即可完成接入（未登录自动跳门户登录，登录后跳回并展示登录态）。</p>
+          <div style="position:relative;">
+            <pre id="code-content" style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0;"></pre>
+            <button class="btn" id="copy-code" style="position:absolute;top:10px;right:10px;" data-i18n="复制代码">复制代码</button>
+          </div>
+          <p style="margin-top:12px;font-size:12px;color:var(--amber-600);">注意：App Secret 应放在你的服务端，切勿暴露在前端。此处为演示简化。</p>
+          <div class="modal-actions">
+            <button class="btn primary" id="code-close">关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 接入样式 -->
+      <section id="view-styles" style="display:none;">
+        <div class="admin-head">
+          <h1 data-i18n="SSO 接入样式">SSO 接入样式</h1>
+          <button class="btn primary" id="new-style" data-i18n="新增样式">新增样式</button>
+        </div>
+        <p style="font-size:13px;color:var(--slate-500);margin:-12px 0 20px;line-height:1.8;">
+          预设样式由系统内置，自定义样式保存在数据库中。模板变量：<code>{{avatar}}</code> 头像、<code>{{name}}</code> 显示名、<code>{{level}}</code> 等级、<code>{{username}}</code> 用户名、<code>{{email}}</code> 邮箱。退出按钮用 <code>onclick="SSO.__logout()"</code>。
+        </p>
+        <div class="tpl-layout">
+          <div class="tpl-list" id="style-list"></div>
+          <div class="tpl-editor">
+            <div class="field">
+              <label>样式名称</label>
+              <input type="text" id="style-name" placeholder="样式名称" />
+            </div>
+            <div class="field">
+              <label>定位方式</label>
+              <div class="input-box">
+                <select id="style-position" style="flex:1;height:100%;border:none;outline:none;background:none;font-size:14px;font-family:var(--font);color:var(--text);">
+                  <option value="fixed">浮动（固定在页面上）</option>
+                  <option value="scroll">随页面滚动（页面顶部）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>HTML 结构</label>
+              <textarea id="style-html" spellcheck="false"></textarea>
+            </div>
+            <div class="field">
+              <label>CSS 样式</label>
+              <textarea id="style-css" spellcheck="false"></textarea>
+            </div>
+            <div class="tpl-actions">
+              <button class="btn primary" id="save-style" data-i18n="保存">保存</button>
+              <button class="btn" id="preview-style" data-i18n="实时预览">实时预览</button>
+            </div>
+            <div class="preview-pane" id="style-preview-pane" style="display:none;">
+              <iframe id="style-preview-frame"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 新增应用弹窗 -->
+  <div class="modal-mask" id="app-modal">
+    <div class="modal">
+      <h3 data-i18n="新增应用">新增应用</h3>
+      <p style="margin:6px 0 18px;font-size:13px;color:var(--slate-500);" data-i18n="注册第三方接入应用，分配 App ID 与 Secret">注册第三方接入应用，分配 App ID 与 Secret</p>
+      <div class="field">
+        <label data-i18n="应用名称">应用名称</label>
+        <div class="input-box"><input type="text" id="app-name" placeholder="如：我的服务站" /></div>
+      </div>
+      <div class="field">
+        <label data-i18n="应用简介（展示在应用广场）">应用简介（展示在应用广场）</label>
+        <div class="input-box"><input type="text" id="app-desc" placeholder="一句话说明这个应用" /></div>
+      </div>
+      <div class="field">
+        <label data-i18n="回调地址（登录成功后跳回）">回调地址（登录成功后跳回）</label>
+        <div class="input-box"><input type="text" id="app-redirect" placeholder="https://your-site.com/callback" /></div>
+      </div>
+      <div class="field">
+        <label data-i18n="最低访问等级">最低访问等级</label>
+        <div class="input-box">
+          <select id="app-min-level" style="flex:1;height:100%;border:none;outline:none;background:none;font-size:14px;font-family:var(--font);color:var(--text);">
+            <option value="1">Lv1 · 普通用户</option>
+            <option value="2">Lv2 · SVIP</option>
+            <option value="3">Lv3 · 管理员</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="登录态展示模式">登录态展示模式</label>
+        <div class="input-box">
+          <select id="app-ui-mode" style="flex:1;height:100%;border:none;outline:none;background:none;font-size:14px;font-family:var(--font);color:var(--text);">
+            <option value="pill">胶囊（右上角头像 + 名字 + 退出）</option>
+            <option value="bar">顶条（顶部通栏）</option>
+            <option value="minimal">极简（仅退出按钮）</option>
+            <option value="none">不显示（静默登录）</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="app-cancel" data-i18n="取消">取消</button>
+        <button class="btn primary" id="app-save" data-i18n="创建">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用模态框 -->
+  <div class="modal-mask" id="modal">
+    <div class="modal">
+      <h3 id="modal-title">标题</h3>
+      <p id="modal-desc">描述</p>
+      <div class="pw-show" id="modal-pw" style="display:none;"></div>
+      <div class="modal-actions">
+        <label class="check" id="modal-email-row" style="margin-right:auto;display:none;">
+          <input type="checkbox" id="modal-send-email" />
+          <span class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>
+          <span>同时邮件通知用户</span>
+        </label>
+        <button class="btn" id="modal-cancel" style="display:none;" data-i18n="取消">取消</button>
+        <button class="btn primary" id="modal-ok" data-i18n="确定">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑用户弹窗 -->
+  <div class="modal-mask" id="edit-modal">
+    <div class="modal">
+      <h3 data-i18n="编辑用户">编辑用户</h3>
+      <p style="margin:6px 0 18px;font-size:13px;color:var(--slate-500);" data-i18n="修改用户姓名与等级">修改用户姓名与等级</p>
+      <div class="field">
+        <label data-i18n="姓名">姓名</label>
+        <div class="input-box"><input type="text" id="edit-name" placeholder="请输入姓名" /></div>
+      </div>
+      <div class="field">
+        <label data-i18n="等级">等级</label>
+        <div class="input-box">
+          <select id="edit-level" style="flex:1;height:100%;border:none;outline:none;background:none;font-size:14px;font-family:var(--font);color:var(--text);">
+            <option value="1">Lv1 · 普通用户</option>
+            <option value="2">Lv2 · SVIP</option>
+            <option value="3">Lv3 · 管理员</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="edit-cancel" data-i18n="取消">取消</button>
+        <button class="btn primary" id="edit-save" data-i18n="保存">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

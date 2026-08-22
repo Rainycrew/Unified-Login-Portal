@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XiaoWu 统一登录门户</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="/static/images/icon.png" />
+</head>
+<body class="auth-body">
+  <button class="lang-switch" onclick="I18N.toggle()" data-i18n-switch>EN</button>
+  <div class="auth-shell">
+    <!-- ============ 左侧品牌区 ============ -->
+    <aside class="auth-brand">
+      <div class="brand-inner">
+        <div class="brand-mark">
+          <img src="/static/images/icon.png" alt="XiaoWu" />
+        </div>
+        <h1 class="brand-name">XiaoWu<em>统一登录门户</em></h1>
+        <p class="brand-tag">统一身份认证 · 安全高效</p>
+      </div>
+      <div class="brand-foot">© 2026 XiaoWu · 统一登录门户</div>
+    </aside>
+
+    <!-- ============ 右侧表单区 ============ -->
+    <main class="auth-form">
+      <div class="form-wrap">
+        <div class="form-head">
+          <h2 id="form-title">欢迎登录</h2>
+          <p id="form-desc">请输入账号信息以继续</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-panel="login" data-i18n="登录">登录</button>
+          <button class="tab" data-panel="register" data-i18n="注册">注册</button>
+        </div>
+
+        <!-- ===== 登录 ===== -->
+        <form class="panel active" id="login-form" data-panel="login" novalidate>
+          <div class="field">
+            <label data-i18n="账号">账号</label>
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.2 3.6-5 7-5s6.2 1.8 7 5"/></svg>
+              <input type="text" id="login-account" placeholder="用户名或邮箱" data-i18n-ph="用户名或邮箱" autocomplete="username" />
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="密码">密码</label>
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+              <input type="password" id="login-password" placeholder="请输入密码" data-i18n-ph="请输入密码" autocomplete="current-password" />
+              <button type="button" class="toggle-eye" data-target="login-password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-2.6 3.4"/></svg>
+              </button>
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="row-between">
+            <label class="check">
+              <input type="checkbox" id="login-remember" />
+              <span class="check-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>
+              <span data-i18n="自动登录">自动登录</span>
+            </label>
+            <button type="button" class="link-btn" id="forgot-link" data-i18n="忘记密码？">忘记密码？</button>
+          </div>
+          <button type="submit" class="btn-primary" id="login-btn">
+            <span class="btn-text" data-i18n="登 录">登 录</span><span class="spinner"></span>
+          </button>
+        </form>
+
+        <!-- ===== 注册 ===== -->
+        <form class="panel" id="register-form" data-panel="register" novalidate>
+          <div class="field">
+            <label data-i18n="用户名">用户名</label>
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.2 3.6-5 7-5s6.2 1.8 7 5"/></svg>
+              <input type="text" id="reg-username" placeholder="2-20 位字母 / 数字 / 下划线 / 中文" data-i18n-ph="2-20 位字母 / 数字 / 下划线 / 中文" autocomplete="username" />
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="姓名">姓名</label>
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" id="reg-name" placeholder="请输入真实姓名（选填）" data-i18n-ph="请输入真实姓名（选填）" autocomplete="name" />
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="邮箱">邮箱</label>
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+              <input type="email" id="reg-email" placeholder="用于接收验证码" data-i18n-ph="用于接收验证码" autocomplete="email" />
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="图形验证码">图形验证码</label>
+            <div class="code-row">
+              <div class="input-box">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15l3-3 3 3 4-5"/></svg>
+                <input type="text" id="reg-captcha" placeholder="输入右侧字符" data-i18n-ph="输入右侧字符" maxlength="4" autocomplete="off" />
+              </div>
+              <div class="captcha-box" id="captcha-box" title="点击刷新">
+                <img id="captcha-img" alt="图形验证码" />
+              </div>
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="邮箱验证码">邮箱验证码</label>
+            <div class="code-row">
+              <div class="input-box">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+                <input type="text" id="reg-code" placeholder="6 位数字验证码" data-i18n-ph="6 位数字验证码" maxlength="6" inputmode="numeric" />
+              </div>
+              <button type="button" class="send-code" id="send-code-btn" data-i18n="获取验证码">获取验证码</button>
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="密码">密码</label>
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+              <input type="password" id="reg-password" placeholder="6-32 位，建议字母 + 数字" data-i18n-ph="6-32 位，建议字母 + 数字" autocomplete="new-password" />
+              <button type="button" class="toggle-eye" data-target="reg-password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-2.6 3.4"/></svg>
+              </button>
+            </div>
+            <div class="strength" id="strength">
+              <div class="strength-bar"><span></span></div>
+              <span class="strength-text">密码强度</span>
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="确认密码">确认密码</label>
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+              <input type="password" id="reg-password2" placeholder="再次输入密码" data-i18n-ph="再次输入密码" autocomplete="new-password" />
+            </div>
+            <p class="field-hint"></p>
+          </div>
+          <button type="submit" class="btn-primary" id="register-btn">
+            <span class="btn-text" data-i18n="注 册">注 册</span><span class="spinner"></span>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- 忘记密码弹窗 -->
+  <div class="modal-mask" id="forgot-modal">
+    <div class="modal" style="width:420px;position:relative;">
+      <button type="button" class="modal-close" id="forgot-close" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <h3 data-i18n="找回密码">找回密码</h3>
+      <p style="margin:6px 0 20px;font-size:13px;color:var(--slate-500);" data-i18n="通过邮箱验证码重置密码">通过邮箱验证码重置密码</p>
+      <form id="forgot-form" novalidate>
+        <div class="field">
+          <label data-i18n="注册邮箱">注册邮箱</label>
+          <div class="input-box">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+            <input type="email" id="fg-email" placeholder="请输入注册时使用的邮箱" data-i18n-ph="请输入注册时使用的邮箱" autocomplete="email" />
+          </div>
+          <p class="field-hint"></p>
+        </div>
+        <div class="field">
+          <label data-i18n="验证码">验证码</label>
+          <div class="code-row">
+            <div class="input-box">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+              <input type="text" id="fg-code" placeholder="6 位数字验证码" data-i18n-ph="6 位数字验证码" maxlength="6" inputmode="numeric" />
+            </div>
+            <button type="button" class="send-code" id="fg-send-btn" data-i18n="获取验证码">获取验证码</button>
+          </div>
+          <p class="field-hint"></p>
+        </div>
+        <div class="field">
+          <label data-i18n="新密码">新密码</label>
+          <div class="input-box">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+            <input type="password" id="fg-password" placeholder="6-32 位新密码" data-i18n-ph="6-32 位新密码" autocomplete="new-password" />
+            <button type="button" class="toggle-eye" data-target="fg-password">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-2.6 3.4"/></svg>
+            </button>
+          </div>
+          <p class="field-hint"></p>
+        </div>
+        <div class="field">
+          <label data-i18n="确认新密码">确认新密码</label>
+          <div class="input-box">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+            <input type="password" id="fg-password2" placeholder="再次输入新密码" data-i18n-ph="再次输入新密码" autocomplete="new-password" />
+          </div>
+          <p class="field-hint"></p>
+        </div>
+        <button type="submit" class="btn-primary" id="forgot-btn">
+          <span class="btn-text" data-i18n="重置密码">重置密码</span><span class="spinner"></span>
+        </button>
+        <div class="contact-tip">
+          <span data-i18n="无法收到邮件？请直接联系管理员">无法收到邮件？请直接联系管理员</span> <strong id="contact-email">rainycrew@qq.com</strong> <span data-i18n="申请重置密码。">申请重置密码。</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/auth.js"></script>
+</body>
+</html>

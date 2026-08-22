@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>示例应用站 · SSO 演示</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <style>
+    .demo-shell { max-width: 720px; margin: 0 auto; padding: 48px 20px; }
+    .demo-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+    .demo-logo { font-size: 20px; font-weight: 700; color: var(--slate-900); }
+    .demo-logo span { color: var(--blue-600); }
+    .locked, .authed { animation: fadeUp .4s ease both; }
+  </style>
+</head>
+<body class="admin-body">
+  <div class="demo-shell">
+    <div class="demo-head">
+      <div class="demo-logo">示例<span>应用站</span></div>
+      <button class="btn" id="demo-logout" style="display:none;">退出</button>
+    </div>
+
+    <!-- 未登录 -->
+    <div class="card locked" id="view-locked" style="text-align:center;padding:56px 32px;">
+      <div class="brand-mark" style="margin:0 auto 20px;background:#e2e8f0;box-shadow:none;color:#64748b;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+      </div>
+      <h2 style="font-size:20px;font-weight:700;color:var(--slate-900);">此内容需要登录后查看</h2>
+      <p style="margin:10px 0 26px;font-size:14px;color:var(--slate-500);">本页是一个接入「XiaoWu 统一登录门户」的第三方网站演示。未登录时无法访问受保护内容，点击下方按钮将跳转到门户完成登录。</p>
+      <button class="btn-primary" id="demo-login" style="width:auto;padding:0 32px;">
+        <span class="btn-text">登录统一门户</span><span class="spinner"></span>
+      </button>
+    </div>
+
+    <!-- 已登录 -->
+    <div class="card authed" id="view-authed" style="display:none;">
+      <h2 style="font-size:20px;font-weight:700;color:var(--slate-900);">欢迎回来，<span id="u-display" style="color:var(--blue-600);"></span></h2>
+      <p style="margin-top:6px;font-size:14px;color:var(--slate-500);">以下是门户返回给你的用户信息，第三方网站据此建立本地会话。</p>
+      <table style="margin-top:20px;">
+        <tbody>
+          <tr><td style="width:120px;color:var(--slate-500);font-weight:600;">姓名</td><td id="u-name">-</td></tr>
+          <tr><td style="color:var(--slate-500);font-weight:600;">用户名</td><td id="u-username">-</td></tr>
+          <tr><td style="color:var(--slate-500);font-weight:600;">邮箱</td><td id="u-email">-</td></tr>
+          <tr><td style="color:var(--slate-500);font-weight:600;">等级</td><td id="u-level">-</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:20px;font-size:12px;color:var(--slate-400);">🎉 这就是「一处登录、多端通行」——第三方网站不自己存密码，只信任门户的登录态。</p>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script>
+  (function () {
+    "use strict";
+    var $ = (s) => document.querySelector(s);
+    var DEMO = { app_id: "demo-client-local", app_secret: "demo-secret-for-local-demo", redirect_uri: "http://127.0.0.1:5000/sso-demo" };
+
+    function toast(msg, type) {
+      var wrap = $("#toast-wrap");
+      var el = document.createElement("div");
+      el.className = "toast " + type;
+      el.innerHTML = '<svg class="t-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 9l-6 6M9 9l6 6"/></svg><span>' + msg + '</span>';
+      wrap.appendChild(el);
+      setTimeout(function () { el.classList.add("hide"); setTimeout(function () { el.remove(); }, 300); }, 3500);
+    }
+
+    function render(user) {
+      var LEVELS = { 1: "普通用户", 2: "SVIP", 3: "管理员" };
+      if (user) {
+        $("#view-locked").style.display = "none";
+        $("#view-authed").style.display = "block";
+        $("#demo-logout").style.display = "inline-block";
+        $("#u-display").textContent = user.name || user.username;
+        $("#u-name").textContent = user.name || "-";
+        $("#u-username").textContent = user.username;
+        $("#u-email").textContent = user.email;
+        $("#u-level").textContent = "Lv" + (user.level != null ? user.level : 1) + " · " + (LEVELS[user.level] || "普通用户");
+      } else {
+        $("#view-locked").style.display = "block";
+        $("#view-authed").style.display = "none";
+        $("#demo-logout").style.display = "none";
+      }
+    }
+
+    // 登录：跳转门户授权入口
+    $("#demo-login").addEventListener("click", function () {
+      location.href = "/sso/authorize?app_id=" + DEMO.app_id + "&redirect_uri=" + encodeURIComponent(DEMO.redirect_uri);
+    });
+
+    // 退出（仅清除演示站本地会话）
+    $("#demo-logout").addEventListener("click", function () {
+      localStorage.removeItem("demo_user");
+      render(null);
+    });
+
+    // 处理回调：携带 code
+    var params = new URLSearchParams(location.search);
+    var code = params.get("code");
+    if (code) {
+      history.replaceState(null, "", "/sso-demo");
+      fetch("/sso/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ app_id: DEMO.app_id, app_secret: DEMO.app_secret, code: code }),
+      })
+        .then(r => r.json())
+        .then(d => {
+          if (d.ok) { localStorage.setItem("demo_user", JSON.stringify(d.user)); render(d.user); }
+          else { toast(d.detail || "授权失败", "error"); render(null); }
+        })
+        .catch(() => { toast("网络异常", "error"); render(null); });
+    } else {
+      var cached = localStorage.getItem("demo_user");
+      render(cached ? JSON.parse(cached) : null);
+    }
+  })();
+  </script>
+</body>
+</html>
