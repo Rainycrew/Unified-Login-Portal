@@ -2,9 +2,26 @@ English | [简体中文](README.zh-CN.md)
 
 #  Unified Login Portal
 
+[![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
+![Vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Rainycrew/Unified-Login-Portal?display_name=tag)](https://github.com/Rainycrew/Unified-Login-Portal/releases)
+
 A ready-to-use **unified login portal + SSO (single sign-on) platform**. Users register and log in once, then access every integrated third-party app without logging in again. It supports tiered access control (User / SVIP / Admin), and provides an online-customizable login-state widget system — third-party sites integrate with just a few lines of code.
 
 Built on **FastAPI + SQLite + SMTP**, with a separated frontend that has zero framework dependencies (vanilla HTML/CSS/JS), making it lightweight to deploy and easy to extend.
+
+---
+
+## Preview
+
+![Unified login portal](docs/screenshots/portal-login.png)
+
+![Admin email template manager](docs/screenshots/portal-admin.png)
+
+[▶ Watch the HowToUse demo video](HowToUse.mp4) · [简体中文说明](README.zh-CN.md)
 
 ---
 
@@ -244,5 +261,4 @@ Available when editing email templates in the admin panel:
 ## License
 
 This project is open sourced under the [MIT License](LICENSE).
-
 

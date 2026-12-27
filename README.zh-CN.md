@@ -2,9 +2,26 @@
 
 # 统一登录门户 · Unified Login Portal
 
+[![FastAPI](https://img.shields.io/badge/FastAPI-后端-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
+![原生 JS](https://img.shields.io/badge/前端-原生%20JS-f7df1e)
+[![MIT 许可](https://img.shields.io/badge/许可-MIT-yellow.svg)](LICENSE)
+[![最新版本](https://img.shields.io/github/v/release/Rainycrew/Unified-Login-Portal?display_name=tag)](https://github.com/Rainycrew/Unified-Login-Portal/releases)
+
 一个开箱即用的**统一登录门户 + SSO 单点登录平台**。用户在一个站点注册登录后，即可免登录访问所有已接入的第三方应用；支持按等级（普通 / SVIP / 管理员）控制访问权限，并提供可在线定制的登录态展示组件，第三方网站只需**几行代码**即可接入。
 
 采用 **FastAPI + SQLite + SMTP** 架构，前后端分离但前端零框架依赖（原生 HTML/CSS/JS），部署轻量、二次开发友好。
+
+---
+
+## 界面预览
+
+![统一登录门户](docs/screenshots/portal-login.png)
+
+![管理后台的邮件模板管理](docs/screenshots/portal-admin.png)
+
+[▶ 观看 HowToUse 演示视频](HowToUse.mp4) · [English README](README.md)
 
 ---
 
