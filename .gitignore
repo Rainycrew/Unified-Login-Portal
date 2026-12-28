@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local secrets — keep the example template tracked
+.env
+.env.*
+!.env.example
+**/Administrator key/
+**/loginkey.txt
+
+# Local databases, logs and uploads
+*.db
+*.sqlite3
+*.sqlite3-*
+*.log
