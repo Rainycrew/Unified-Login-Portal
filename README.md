@@ -55,50 +55,41 @@ Built on **FastAPI + SQLite + SMTP**, with a separated frontend that has zero fr
 
 ## Project Structure
 
+```text
+Unified-Login-Portal/
+├── HowToUse.mp4                 # Demo walkthrough
+├── LICENSE
+├── README.md · README.zh-CN.md
+├── requirements.txt             # Runtime dependencies (install from repo root)
+└── MainProgram/                 # Application root (run.py lives here)
+    ├── run.py                   # Entry point (uvicorn, port 5000)
+    ├── .env.example             # Config template (copy to MainProgram/.env)
+    ├── .env                     # Local secrets — never committed
+    ├── backend/
+    │   ├── main.py              # FastAPI app + page routes
+    │   ├── config.py            # Settings loaded from MainProgram/.env
+    │   ├── database.py          # SQLAlchemy engine, sessions, lightweight migration
+    │   ├── models.py            # ORM models
+    │   ├── schemas.py           # Pydantic request/response schemas
+    │   ├── security.py          # Password hashing + signed session tokens
+    │   ├── captcha.py           # Image captcha
+    │   ├── mailer.py            # SMTP mail + Jinja2 template rendering
+    │   ├── services.py          # Business services
+    │   ├── seed.py              # Email templates / demo app / preset styles
+    │   ├── deps.py              # FastAPI dependencies
+    │   └── routers/             # auth · admin · apps · email_templates · sso · sso_styles
+    ├── pages/                   # Login, dashboard, admin, SSO demo, sample sites
+    ├── static/                  # Vanilla CSS / JS (incl. sso-client.js)
+    ├── IMGURL/                  # Static images
+    └── portal.db                # Local SQLite database (keep production data private)
 ```
-UnifiedLoginPortal/
-├── run.py                      # Entry point (uvicorn, port 5000)
-├── requirements.txt            # Dependencies
-├── .env                        # Secret config (not committed)
-├── .env.example                # Config template
-├── backend/
-│   ├── main.py                 # FastAPI app + page routes (auto-match pages/*.html)
-│   ├── config.py               # Config (reads .env)
-│   ├── database.py             # DB engine/session/lightweight migration
-│   ├── models.py               # ORM models
-│   ├── schemas.py              # Pydantic validation models
-│   ├── security.py             # Password hashing + session tokens
-│   ├── captcha.py              # Image captcha
-│   ├── mailer.py               # SMTP send + template rendering
-│   ├── services.py             # Business service layer
-│   ├── seed.py                 # Seed data (email templates / demo app / preset styles)
-│   ├── deps.py                 # Dependency injection
-│   └── routers/
-│       ├── auth.py             # Auth + app gallery API
-│       ├── admin.py            # Admin + user management
-│       ├── apps.py             # App management (SSO clients)
-│       ├── email_templates.py  # Email template management
-│       ├── sso.py              # SSO authorization (authorize / token)
-│       └── sso_styles.py       # Integration style management
-├── pages/                      # Frontend pages (any .html accessible via /name)
-│   ├── index.html              # Login / register / forgot password
-│   ├── dashboard.html          # User console (app gallery)
-│   ├── admin.html              # Admin panel
-│   └── sso-demo.html           # SSO demo site
-└── static/
-    ├── css/style.css
-    ├── js/
-    │   ├── auth.js             # Login page logic
-    │   ├── dashboard.js        # Console logic
-    │   ├── admin.js            # Admin logic
-    │   ├── sso-client.js       # Universal SSO integration script (for third-party sites)
-    │   └── i18n.js             # Chinese/English toggle
-    └── images/icon.png
-```
+
 
 ---
 
 ## Getting Started
+
+Run the commands below from the **repository root** unless noted. Python 3.10+ is recommended.
 
 ### 1. Install dependencies
 
@@ -112,26 +103,30 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure `.env`
+### 2. Configure `MainProgram/.env`
 
-Copy `.env.example` to `.env` and fill in real values:
+Copy the template and replace every placeholder. Never commit the real `.env`.
+
+```bash
+cp MainProgram/.env.example MainProgram/.env
+# Windows PowerShell: Copy-Item MainProgram\.env.example MainProgram\.env
+```
+
+The important settings are:
 
 ```env
-SECRET_KEY=replace-with-a-random-string
+SECRET_KEY=replace-with-a-long-random-secret
 
-# SMTP (Alibaba Cloud free domain email)
+# Optional for local development: without SMTP the app prints verification codes to the console
 SMTP_HOST=smtp.qiye.aliyun.com
 SMTP_PORT=465
 SMTP_USE_SSL=true
 SMTP_USERNAME=yourname@yourdomain.com
 SMTP_PASSWORD=your-smtp-auth-code
 
-# Admin panel
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=admin123456
-ADMIN_CONTACT_EMAIL=rainycrew@qq.com
-
-# Admin secret-key login (optional, leave empty to disable)
+ADMIN_PASSWORD=replace-with-a-strong-admin-password
+ADMIN_CONTACT_EMAIL=admin@example.com
 ADMIN_SECRET_KEY=
 ```
 
@@ -141,8 +136,9 @@ ADMIN_SECRET_KEY=
 ### 3. Run
 
 ```bash
-python run.py
+python MainProgram/run.py
 # or
+cd MainProgram
 uvicorn backend.main:app --reload --port 5000
 ```
 

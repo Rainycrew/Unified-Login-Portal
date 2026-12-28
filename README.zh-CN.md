@@ -55,50 +55,41 @@
 
 ## 目录结构
 
+```text
+Unified-Login-Portal/
+├── HowToUse.mp4                 # 演示视频
+├── LICENSE
+├── README.md · README.zh-CN.md
+├── requirements.txt             # 运行依赖（在仓库根目录安装）
+└── MainProgram/                 # 应用实际目录（run.py 在这里）
+    ├── run.py                   # 启动入口（uvicorn，端口 5000）
+    ├── .env.example             # 配置模板（复制为 MainProgram/.env）
+    ├── .env                     # 本地密钥，绝不提交
+    ├── backend/
+    │   ├── main.py              # FastAPI 应用 + 页面路由
+    │   ├── config.py            # 从 MainProgram/.env 读取配置
+    │   ├── database.py          # SQLAlchemy 引擎、会话、轻量迁移
+    │   ├── models.py            # ORM 模型
+    │   ├── schemas.py           # Pydantic 请求/响应模型
+    │   ├── security.py          # 密码哈希 + 签名会话令牌
+    │   ├── captcha.py           # 图形验证码
+    │   ├── mailer.py            # SMTP 邮件 + Jinja2 模板渲染
+    │   ├── services.py          # 业务服务层
+    │   ├── seed.py              # 邮件模板 / 演示应用 / 预设样式
+    │   ├── deps.py              # FastAPI 依赖
+    │   └── routers/             # auth · admin · apps · email_templates · sso · sso_styles
+    ├── pages/                   # 登录、控制台、管理后台、SSO 演示及示例站点页面
+    ├── static/                  # 原生 CSS / JS（含 sso-client.js）
+    ├── IMGURL/                  # 静态图片
+    └── portal.db                # 本地 SQLite 数据库（真实生产数据请勿公开）
 ```
-UnifiedLoginPortal/
-├── run.py                      # 启动入口（uvicorn，端口 5000）
-├── requirements.txt            # 依赖清单
-├── .env                        # 密钥配置（不提交）
-├── .env.example                # 配置模板
-├── backend/
-│   ├── main.py                 # FastAPI 应用入口 + 页面路由（通用匹配 pages/*.html）
-│   ├── config.py               # 配置（读取 .env）
-│   ├── database.py             # 数据库引擎/会话/轻量迁移
-│   ├── models.py               # ORM 模型
-│   ├── schemas.py              # Pydantic 校验模型
-│   ├── security.py             # 密码哈希 + 会话令牌
-│   ├── captcha.py              # 图形验证码
-│   ├── mailer.py               # SMTP 发送 + 模板渲染
-│   ├── services.py             # 业务服务层
-│   ├── seed.py                 # 种子数据（邮件模板 / 演示应用 / 预设样式）
-│   ├── deps.py                 # 依赖注入
-│   └── routers/
-│       ├── auth.py             # 认证 + 应用广场接口
-│       ├── admin.py            # 管理员 + 用户管理
-│       ├── apps.py             # 应用管理（SSO 客户端）
-│       ├── email_templates.py  # 邮件模板管理
-│       ├── sso.py              # SSO 授权（authorize / token）
-│       └── sso_styles.py       # 接入样式管理
-├── pages/                      # 前端页面（任意 .html 均可通过 /文件名 访问）
-│   ├── index.html              # 登录 / 注册 / 忘记密码
-│   ├── dashboard.html          # 用户控制台（应用广场）
-│   ├── admin.html              # 管理后台
-│   └── sso-demo.html           # SSO 演示站
-└── static/
-    ├── css/style.css
-    ├── js/
-    │   ├── auth.js             # 登录页交互
-    │   ├── dashboard.js        # 控制台交互
-    │   ├── admin.js            # 后台交互
-    │   ├── sso-client.js       # SSO 通用接入脚本（第三方站点用）
-    │   └── i18n.js             # 中英文切换
-    └── images/icon.png
-```
+
 
 ---
 
 ## 快速开始
+
+以下命令默认在**仓库根目录**执行（另有说明除外）。建议使用 Python 3.10+。
 
 ### 1. 安装依赖
 
@@ -112,26 +103,30 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. 配置 `.env`
+### 2. 配置 `MainProgram/.env`
 
-复制 `.env.example` 为 `.env`，填入真实值：
+复制模板并替换所有占位值；真实的 `.env` 绝不提交。
+
+```bash
+cp MainProgram/.env.example MainProgram/.env
+# Windows PowerShell: Copy-Item MainProgram\.env.example MainProgram\.env
+```
+
+主要配置项：
 
 ```env
 SECRET_KEY=换成随机长字符串
 
-# SMTP（阿里云免费域名邮箱）
+# 本地开发可不配置 SMTP：未配置时验证码会输出到控制台
 SMTP_HOST=smtp.qiye.aliyun.com
 SMTP_PORT=465
 SMTP_USE_SSL=true
 SMTP_USERNAME=yourname@yourdomain.com
 SMTP_PASSWORD=你的SMTP授权码
 
-# 管理员后台
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=admin123456
-ADMIN_CONTACT_EMAIL=rainycrew@qq.com
-
-# 管理员密钥登录（可选，留空则禁用该方式）
+ADMIN_PASSWORD=换成强管理员密码
+ADMIN_CONTACT_EMAIL=admin@example.com
 ADMIN_SECRET_KEY=
 ```
 
@@ -141,8 +136,9 @@ ADMIN_SECRET_KEY=
 ### 3. 启动
 
 ```bash
-python run.py
+python MainProgram/run.py
 # 或
+cd MainProgram
 uvicorn backend.main:app --reload --port 5000
 ```
 
