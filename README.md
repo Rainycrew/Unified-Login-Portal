@@ -117,12 +117,12 @@ The important settings are:
 ```env
 SECRET_KEY=replace-with-a-long-random-secret
 
-# Optional for local development: without SMTP the app prints verification codes to the console
+# Optional for local development: leave username and password blank to show verification codes in the UI
 SMTP_HOST=smtp.qiye.aliyun.com
 SMTP_PORT=465
 SMTP_USE_SSL=true
-SMTP_USERNAME=yourname@yourdomain.com
-SMTP_PASSWORD=your-smtp-auth-code
+SMTP_USERNAME=
+SMTP_PASSWORD=
 
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=replace-with-a-strong-admin-password
@@ -131,7 +131,7 @@ ADMIN_SECRET_KEY=
 ```
 
 > Alibaba Cloud free domain email uses `smtp.qiye.aliyun.com`. For port 587, set `SMTP_USE_SSL=false` and `SMTP_USE_TLS=true`.
-> Without SMTP configured, the app runs in "dev mode": verification codes are printed to the console and echoed to the frontend for local testing.
+> Leave **both** `SMTP_USERNAME` and `SMTP_PASSWORD` empty to use dev mode: the code is shown in a UI toast and returned in the response's `dev_code` field for local testing. Setting only the username is not dev mode — it attempts SMTP login. For production, fill in both with real mailbox credentials (usually an SMTP authorization code).
 
 ### 3. Run
 
@@ -257,4 +257,3 @@ Available when editing email templates in the admin panel:
 ## License
 
 This project is open sourced under the [MIT License](LICENSE).
-
