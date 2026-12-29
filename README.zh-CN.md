@@ -117,12 +117,12 @@ cp MainProgram/.env.example MainProgram/.env
 ```env
 SECRET_KEY=换成随机长字符串
 
-# 本地开发可不配置 SMTP：未配置时验证码会输出到控制台
+# 本地开发可不配置 SMTP：用户名和授权码都留空时，验证码会显示在页面上
 SMTP_HOST=smtp.qiye.aliyun.com
 SMTP_PORT=465
 SMTP_USE_SSL=true
-SMTP_USERNAME=yourname@yourdomain.com
-SMTP_PASSWORD=你的SMTP授权码
+SMTP_USERNAME=
+SMTP_PASSWORD=
 
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=换成强管理员密码
@@ -131,7 +131,7 @@ ADMIN_SECRET_KEY=
 ```
 
 > 阿里云免费域名邮箱使用 `smtp.qiye.aliyun.com`。若使用 587 端口，请将 `SMTP_USE_SSL` 设为 `false`、`SMTP_USE_TLS` 设为 `true`。
-> 未配置 SMTP 时进入「开发模式」，验证码会打印在控制台并回传给前端，便于本地测试。
+> 把 `SMTP_USERNAME` 和 `SMTP_PASSWORD` **都留空**才会进入开发模式：验证码会在页面 toast 中显示，并在响应的 `dev_code` 字段中回传，便于本地测试。只留空密码不够——只要用户名非空，程序就会尝试登录 SMTP。生产环境请同时填写真实邮箱账号和授权码。
 
 ### 3. 启动
 
